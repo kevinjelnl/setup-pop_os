@@ -1,6 +1,7 @@
 ---
 packages_to_install:
   - alacritty
+  - golang-go
 packages_to_remove:
   - firefox
   - thunderbird

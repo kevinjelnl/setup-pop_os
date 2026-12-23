@@ -26,6 +26,11 @@
         name: waterfox
       tags: waterfox
 
+    - name: Install VS Code
+      ansible.builtin.include_role:
+        name: vscode
+      tags: vscode
+
     - name: Install Tailscale
       ansible.builtin.include_role:
         name: tailscale

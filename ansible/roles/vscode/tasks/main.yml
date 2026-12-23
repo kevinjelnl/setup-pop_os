@@ -1,0 +1,45 @@
+---
+- name: Check whether VS Code is installed
+  ansible.builtin.command:
+    argv:
+      - dpkg-query
+      - -W
+      - -f=${Version}
+      - code
+  register: vscode_installed
+  changed_when: false
+  failed_when: false
+
+- name: Enable the VS Code APT repository during package installation
+  ansible.builtin.debconf:
+    name: code
+    question: code/add-microsoft-repo
+    value: 'true'
+    vtype: boolean
+  when: vscode_installed.rc != 0
+
+- name: Download the VS Code package for initial installation
+  ansible.builtin.get_url:
+    url: "{{ vscode_download_url }}"
+    dest: /tmp/vscode.deb
+    mode: '0644'
+    force: true
+  when: vscode_installed.rc != 0
+
+- name: Install VS Code
+  ansible.builtin.apt:
+    deb: /tmp/vscode.deb
+  when: vscode_installed.rc != 0
+
+- name: Update VS Code from its APT repository
+  ansible.builtin.apt:
+    name: code
+    state: latest
+    update_cache: true
+  when: vscode_installed.rc == 0
+
+- name: Remove the downloaded VS Code package
+  ansible.builtin.file:
+    path: /tmp/vscode.deb
+    state: absent
+  when: vscode_installed.rc != 0
