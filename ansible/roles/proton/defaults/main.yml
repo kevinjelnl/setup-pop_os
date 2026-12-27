@@ -4,3 +4,8 @@ proton_drive_architecture: x86_64
 proton_drive_download_architecture: x64
 proton_mail_package: proton-mail
 proton_pass_package: proton-pass
+proton_vpn_repo_package: protonvpn-stable-release
+proton_vpn_repo_version: '1.0.10'
+proton_vpn_repo_sha256: c8a9fffb4ebdd63db08ce7f11c9b0ac394064ae6a210feb9ab63a0f7d8d060a7
+proton_vpn_repo_url: "https://repo.protonvpn.com/debian/dists/stable/main/binary-all/protonvpn-stable-release_{{ proton_vpn_repo_version }}_all.deb"
+proton_vpn_package: proton-vpn-gnome-desktop

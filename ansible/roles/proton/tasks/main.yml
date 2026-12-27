@@ -43,6 +43,26 @@
     - ansible_facts['architecture'] == proton_drive_architecture
     - not proton_drive_binary.stat.exists or update_binaries | bool
 
+- name: Download the Proton VPN repository package
+  ansible.builtin.get_url:
+    url: "{{ proton_vpn_repo_url }}"
+    dest: /tmp/protonvpn-stable-release.deb
+    checksum: "sha256:{{ proton_vpn_repo_sha256 }}"
+    mode: '0644'
+  when: proton_vpn_repo_package not in ansible_facts.packages
+
+- name: Install the Proton VPN repository
+  ansible.builtin.apt:
+    deb: /tmp/protonvpn-stable-release.deb
+  register: proton_vpn_repo_install
+  when: proton_vpn_repo_package not in ansible_facts.packages
+
+- name: Install or update Proton VPN
+  ansible.builtin.apt:
+    name: "{{ proton_vpn_package }}"
+    state: "{{ 'latest' if update_binaries | bool else 'present' }}"
+    update_cache: "{{ proton_vpn_repo_install is changed or proton_vpn_package not in ansible_facts.packages or update_binaries | bool }}"
+
 - name: Remove downloaded Proton packages
   ansible.builtin.file:
     path: "{{ item }}"
@@ -50,3 +70,4 @@
   loop:
     - /tmp/protonmail-desktop-beta.deb
     - /tmp/protonpass.deb
+    - /tmp/protonvpn-stable-release.deb
